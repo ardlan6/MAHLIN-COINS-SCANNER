@@ -10,6 +10,6 @@ export default defineConfig({
       protocolImports: true
     })
   ],
-  base: './',
+  base: '/MAHLIN-COINS-SCANNER/',
   build: { outDir: 'dist', target: 'es2020' }
 });
