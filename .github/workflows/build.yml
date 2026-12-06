@@ -10,8 +10,7 @@ permissions:
 
 jobs:
   build:
-    # این خط جادویی به گیت‌هاب میگه از سرور رایگان مایکروسافت استفاده کنه
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -33,6 +32,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Capacitor Setup
         run: |
           npm install @capacitor/core @capacitor/cli @capacitor/android
@@ -40,12 +42,14 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Grant execute permission
+        run: chmod +x android/gradlew
+
       - name: Build APK
         working-directory: android
-        run: |
-          .\gradlew assembleDebug
+        run: ./gradlew assembleDebug --no-daemon
 
-      - name: Upload to Releases
+      - name: Upload APK to Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
