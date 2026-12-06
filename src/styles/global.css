@@ -1,0 +1,12 @@
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body, #root { height: 100%; }
+body {
+  font-family: 'Vazirmatn', -apple-system, 'Segoe UI', system-ui, sans-serif;
+  background: #0b1e13;
+  color: #fff;
+  overflow: hidden;
+  user-select: none;
+}
+button { font-family: inherit; cursor: pointer; border: none; outline: none; }
+input { font-family: inherit; outline: none; }
+.mono { font-family: 'Courier New', ui-monospace, monospace; direction: ltr; text-align: left; }
