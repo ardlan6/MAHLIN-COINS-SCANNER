@@ -11,13 +11,5 @@ export default defineConfig({
     })
   ],
   base: '/MAHLIN-COINS-SCANNER/',
-  build: { outDir: 'dist', target: 'es2020' },
-  resolve: {
-    alias: {
-      'tiny-secp256k1': 'tiny-secp256k1/lib/index.browser.js'
-    }
-  },
-  optimizeDeps: {
-    include: ['tiny-secp256k1']
-  }
+  build: { outDir: 'dist', target: 'es2020' }
 });
