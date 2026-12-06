@@ -12,22 +12,14 @@ import Coins from './screens/Coins';
 import { loadSettings, Settings as S } from './core/settings';
 
 export type Route =
-  | { name: 'splash' }
-  | { name: 'wallets' }
-  | { name: 'trust' }
-  | { name: 'safepal' }
-  | { name: 'metamask' }
-  | { name: 'electrum' }
-  | { name: 'zenhir' }
-  | { name: 'settings'; back: Route }
-  | { name: 'found'; back: Route }
-  | { name: 'coins'; back: Route };
+  | { name: 'splash' } | { name: 'wallets' } | { name: 'trust' } | { name: 'safepal' }
+  | { name: 'metamask' } | { name: 'electrum' } | { name: 'zenhir' }
+  | { name: 'settings'; back: Route } | { name: 'found'; back: Route } | { name: 'coins'; back: Route };
 
 export default function App() {
   const [route, setRoute] = useState<Route>({ name: 'splash' });
   const [settings, setSettings] = useState<S>(() => loadSettings());
 
-  // هر بار که مسیر عوض میشه، تنظیمات رو دوباره می‌خونیم
   useEffect(() => {
     setSettings(loadSettings());
   }, [route]);
@@ -36,6 +28,7 @@ export default function App() {
 
   if (route.name === 'splash') return <Splash onDone={() => go({ name: 'wallets' })} />;
   if (route.name === 'wallets') return <WalletSelect go={go} />;
+  // اضافه کردن key به کامپوننت ها برای فورس رفرش شدن با تغییر تنظیمات
   if (route.name === 'trust') return <TrustWallet go={go} settings={settings} key={JSON.stringify(settings)} />;
   if (route.name === 'safepal') return <SafePal go={go} settings={settings} key={JSON.stringify(settings)} />;
   if (route.name === 'metamask') return <MetaMask go={go} settings={settings} key={JSON.stringify(settings)} />;
