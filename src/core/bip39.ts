@@ -5,13 +5,13 @@ const english = wordlists.english;
 const ENTROPY_BITS: Record<number, number> = { 12: 128, 15: 160, 18: 192, 21: 224, 24: 256 };
 
 export function makeMnemonic(wordCount: number, type: string, repeat = 2, positions: ('start'|'middle'|'end')[] = ['start','middle','end']): string {
-  if (type === 'sequence') {
+  if (type === 'sequence' || type === 'ai-weight') {
     return generateMnemonic(ENTROPY_BITS[wordCount] || 128, () => randomBytes(32), english);
   }
 
   if (type === 'random') {
     const n = ENTROPY_BITS[wordCount] || 128;
-    return entropyToMnemonic(Buffer.from(randomBytes(n / 8)), english);
+    return entropyToMnemonic(randomBytes(n / 8), english);
   }
 
   if (type === 'hybrid') {
@@ -43,19 +43,7 @@ export function makeMnemonic(wordCount: number, type: string, repeat = 2, positi
     return fixChecksum(out.slice(0, wordCount), wordCount);
   }
 
-  if (type === 'ai-weight') {
-    return weightedMnemonic(wordCount);
-  }
-
   return generateMnemonic(128, () => randomBytes(32), english);
-}
-
-function weightedMnemonic(wordCount: number): string {
-  const entropyBits = ENTROPY_BITS[wordCount] || 128;
-  const entropy = randomBytes(entropyBits / 8);
-  let mnemonic = entropyToMnemonic(Buffer.from(entropy), english);
-  if (!validateMnemonic(mnemonic, english)) mnemonic = generateMnemonic(entropyBits, () => randomBytes(32), english);
-  return mnemonic;
 }
 
 function fixChecksum(words: string[], wordCount: number): string {
@@ -73,11 +61,10 @@ function fixChecksum(words: string[], wordCount: number): string {
   }
 
   const full = bits.join('').slice(0, target);
-  const entropy = Buffer.from(
-    Array.from({ length: entropyBytes }, (_, i) =>
-      parseInt(full.slice(i * 8, i * 8 + 8).padEnd(8, '0'), 2)
-    )
-  );
+  const entropy = new Uint8Array(entropyBytes);
+  for (let i = 0; i < entropyBytes; i++) {
+    entropy[i] = parseInt(full.slice(i * 8, i * 8 + 8).padEnd(8, '0'), 2);
+  }
   const m = entropyToMnemonic(entropy, list).split(' ');
   return m.slice(0, wordCount).join(' ');
 }
