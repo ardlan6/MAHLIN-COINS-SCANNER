@@ -1,76 +1,74 @@
-export type ScanType = 'sequence' | 'random' | 'hybrid' | 'hybrid-scalar' | 'ai-weight';
-export type WordCount = 12 | 15 | 18 | 21 | 24;
+import { useState } from 'react';
+import { Route } from '../App';
+import { loadSettings, saveSettings, Settings as S, WordCount, ScanType } from '../core/settings';
+import './Settings.css';
 
-export interface ApiKey {
-  id: string;
-  provider: 'etherscan' | 'infura' | 'goldrush' | 'blockscout' | 'custom';
-  value: string;
-  active: boolean;
-}
+export default function Settings({ go, back }: { go: (r: Route) => void; back: Route }) {
+  const [s, setS] = useState<S>(() => loadSettings());
 
-export interface Settings {
-  wordCount: WordCount;
-  scanType: ScanType;
-  hybridRepeat: number;
-  hybridPositions: ('start' | 'middle' | 'end')[];
-  apiKeys: ApiKey[];
-  publicSources: string[];
-  selectedCoins: string[];
-  workers: { gen: number; check: number; queue: number };
-}
+  const save = () => { 
+    saveSettings(s); 
+    go(back); 
+  };
 
-const KEY = 'bwallet-settings-v1';
+  return (
+    <div className="settings">
+      <div className="settings-header">
+        <button className="back-btn" onClick={() => go(back)}>←</button>
+        <span>تنظیمات</span>
+      </div>
 
-const defaultSettings: Settings = {
-  wordCount: 12,
-  scanType: 'sequence',
-  hybridRepeat: 2,
-  hybridPositions: ['start', 'middle', 'end'],
-  apiKeys: [],
-  publicSources: [
-    'https://mempool.space/api',
-    'https://blockstream.info/api',
-    'https://blockchain.info',
-    'https://api.blockcypher.com/v1/btc/main',
-    'https://chain.api.btc.com/v3'
-  ],
-  selectedCoins: ['btc', 'eth'],
-  workers: { gen: 8, check: 12, queue: 1000 }
-};
+      <div className="set-scroll">
+        <div className="set-group">
+          <div className="set-label">تعداد کلمات</div>
+          <div className="set-row">
+            {([12, 15, 18, 21, 24] as WordCount[]).map(n => (
+              <button key={n} className={`chip ${s.wordCount === n ? 'active' : ''}`} onClick={() => setS({ ...s, wordCount: n })}>{n}</button>
+            ))}
+          </div>
+        </div>
 
-export function loadSettings(): Settings {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return defaultSettings;
-    return { ...defaultSettings, ...JSON.parse(raw) };
-  } catch { return defaultSettings; }
-}
+        <div className="set-group">
+          <div className="set-label">نوع اسکن</div>
+          <div className="set-row">
+            {([['sequence','ترتیبی'],['random','رندم'],['hybrid','هیبرید'],['hybrid-scalar','هیبرید اسکالر'],['ai-weight','وزنی AI']] as [ScanType,string][]).map(([k,l]) => (
+              <button key={k} className={`chip ${s.scanType === k ? 'active' : ''}`} onClick={() => setS({ ...s, scanType: k })}>{l}</button>
+            ))}
+          </div>
+        </div>
 
-export function saveSettings(s: Settings) {
-  localStorage.setItem(KEY, JSON.stringify(s));
-}
+        {/* باکس ورودی تعداد تکرار که کاملا آزاد است */}
+        <div className="set-group">
+          <div className="set-label">تعداد تکرار هیبرید (۲ تا ۲۳)</div>
+          <input 
+            className="set-input" 
+            type="number" 
+            min={2} 
+            max={23} 
+            value={s.hybridRepeat || 2}
+            onChange={e => {
+               const val = parseInt(e.target.value, 10);
+               setS({ ...s, hybridRepeat: isNaN(val) ? 2 : Math.min(23, Math.max(2, val)) });
+            }} 
+          />
+        </div>
 
-export interface FoundItem {
-  wallet: string;
-  mnemonic: string;
-  address: string;
-  coin: string;
-  balance: string;
-  source: string;
-  ts: number;
-}
+        <div className="set-group">
+          <div className="set-label">موقعیت تکرار در هیبرید اسکالر</div>
+          <div className="set-row">
+            {(['start','middle','end'] as const).map(p => (
+              <button key={p} className={`chip ${s.hybridPositions.includes(p) ? 'active' : ''}`}
+                onClick={() => {
+                  const has = s.hybridPositions.includes(p);
+                  const next = has ? s.hybridPositions.filter(x => x !== p) : [...s.hybridPositions, p];
+                  setS({ ...s, hybridPositions: next.length ? next : ['middle'] });
+                }}>{p === 'start' ? 'اول' : p === 'middle' ? 'وسط' : 'آخر'}</button>
+            ))}
+          </div>
+        </div>
+      </div>
 
-const FOUND_KEY = 'bwallet-found-v1';
-
-export function loadFound(): FoundItem[] {
-  try { return JSON.parse(localStorage.getItem(FOUND_KEY) || '[]'); } catch { return []; }
-}
-
-export function addFound(item: FoundItem) {
-  const list = loadFound();
-  if (list.some(x => x.address === item.address)) return;
-  list.unshift(item);
-  localStorage.setItem(FOUND_KEY, JSON.stringify(list));
-}
-
-export function clearFound() { localStorage.removeItem(FOUND_KEY); }
+      <button className="save-btn" onClick={save}>ذخیره و بازگشت</button>
+    </div>
+  );
+                }
