@@ -1,0 +1,26 @@
+.splash {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 30%, #1c7a44 0%, #0b1e13 70%);
+  gap: 20px;
+  animation: fadeIn .5s;
+}
+.splash-logo {
+  width: 120px; height: 120px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #22c55e, #10b981);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 82px; font-weight: 900; color: #fff;
+  box-shadow: 0 20px 60px rgba(34,197,94,.5);
+  animation: pulse 2s infinite;
+}
+.splash-title { font-size: 22px; font-weight: 800; letter-spacing: .5px; }
+.splash-sub { font-size: 13px; opacity: .65; }
+.splash-bar { width: 65%; height: 4px; background: rgba(255,255,255,.15); border-radius: 3px; overflow: hidden; margin-top: 20px; }
+.splash-bar-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #10b981); transition: width .1s; }
+.splash-ver { position: absolute; bottom: 24px; font-size: 11px; opacity: .4; }
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.05) } }
