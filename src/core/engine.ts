@@ -38,14 +38,11 @@ export class Engine {
     if (!this.running) return;
     
     try {
-      // ۱. تولید یک عبارت
       const mnemonic = makeMnemonic(this.settings.wordCount, this.settings.scanType, this.settings.hybridRepeat, this.settings.hybridPositions);
       this.cb.onMnemonic(mnemonic);
       
-      // ۲. استخراج آدرس‌ها
       const derived = deriveAddresses(this.wallet, mnemonic, this.settings.selectedCoins);
       
-      // ۳. بررسی موجودی
       for (const coin of Object.keys(derived)) {
         for (const address of derived[coin]) {
           if (!this.running) return;
@@ -62,9 +59,8 @@ export class Engine {
       this.cb.onError(e.message);
     }
 
-    // ۴. مکث کوتاه برای جلوگیری از هنگ کردن
     if (this.running) {
-      this.timeout = setTimeout(() => this.loop(), 500);
+      this.timeout = setTimeout(() => this.loop(), 100);
     }
   }
 }
