@@ -1,79 +1,51 @@
-import { generateMnemonic, validateMnemonic, wordlists, entropyToMnemonic } from 'bip39';
-import { randomBytes } from '@noble/hashes/utils';
+import { generateMnemonic, wordlists } from 'bip39';
 
 const english = wordlists.english;
-const ENTROPY_BITS: Record<number, number> = { 12: 128, 15: 160, 18: 192, 21: 224, 24: 256 };
 
-export function makeMnemonic(wordCount: number, type: string, repeat = 2, positions: ('start'|'middle'|'end')[] = ['start','middle','end']): string {
-  if (type === 'sequence' || type === 'ai-weight') {
-    return generateMnemonic(ENTROPY_BITS[wordCount] || 128, () => randomBytes(32), english);
-  }
+export function makeMnemonic(
+  wordCount: number, 
+  type: string, 
+  repeat = 2, 
+  positions: ('start'|'middle'|'end')[] = ['start','middle','end']
+): string {
+  const entropyBits: Record<number, number> = { 12: 128, 15: 160, 18: 192, 21: 224, 24: 256 };
+  const bits = entropyBits[wordCount] || 128;
 
-  if (type === 'random') {
-    const n = ENTROPY_BITS[wordCount] || 128;
-    return entropyToMnemonic(randomBytes(n / 8), english);
+  // تابع کمکی برای تولید عبارت استاندارد (بدون مشکل تداخل)
+  const getBase = () => generateMnemonic(bits, undefined, english).split(' ');
+
+  if (type === 'sequence' || type === 'random' || type === 'ai-weight') {
+    return getBase().join(' ');
   }
 
   if (type === 'hybrid') {
-    const base = generateMnemonic(ENTROPY_BITS[wordCount] || 128, () => randomBytes(32), english).split(' ');
+    const base = getBase();
     const idx = Math.floor(Math.random() * base.length);
     const word = base[idx];
-    const repeats = Math.min(23, Math.max(2, repeat));
+    const reps = Math.min(23, Math.max(2, repeat));
     const out: string[] = [];
     for (let i = 0; i < base.length; i++) {
       out.push(base[i]);
-      if (i === idx) for (let r = 1; r < repeats; r++) out.push(word);
+      if (i === idx) {
+        for (let r = 1; r < reps; r++) out.push(word);
+      }
     }
-    return fixChecksum(out.slice(0, wordCount), wordCount);
+    return out.slice(0, wordCount).join(' ');
   }
 
   if (type === 'hybrid-scalar') {
-    const base = generateMnemonic(ENTROPY_BITS[wordCount] || 128, () => randomBytes(32), english).split(' ');
+    const base = getBase();
     const word = base[Math.floor(Math.random() * base.length)];
-    const repeats = Math.min(23, Math.max(2, repeat));
+    const reps = Math.min(23, Math.max(2, repeat));
     const out: string[] = [];
-    const useStart = positions.includes('start');
-    const useMid = positions.includes('middle');
-    const useEnd = positions.includes('end');
-
-    for (let i = 0; i < repeats; i++) out.push(useStart ? word : base[i % base.length]);
-    for (let i = Math.floor(repeats / 2); i < base.length - Math.floor(repeats / 2); i++) out.push(base[i]);
-    for (let i = 0; i < repeats; i++) out.push(useEnd ? word : base[(i + 3) % base.length]);
-    if (useMid) { const m = Math.floor(out.length / 2); for (let i = 0; i < repeats; i++) out.splice(m, 0, word); }
-    return fixChecksum(out.slice(0, wordCount), wordCount);
+    
+    for (let i = 0; i < reps; i++) out.push(positions.includes('start') ? word : base[i % base.length]);
+    for (let i = Math.floor(reps / 2); i < base.length - Math.floor(reps / 2); i++) out.push(base[i]);
+    for (let i = 0; i < reps; i++) out.push(positions.includes('end') ? word : base[(i + 3) % base.length]);
+    if (positions.includes('middle')) { const m = Math.floor(out.length / 2); for (let i = 0; i < reps; i++) out.splice(m, 0, word); }
+    
+    return out.slice(0, wordCount).join(' ');
   }
 
-  return generateMnemonic(128, () => randomBytes(32), english);
+  return getBase().join(' ');
 }
-
-function fixChecksum(words: string[], wordCount: number): string {
-  const target = ENTROPY_BITS[wordCount] || 128;
-  const entropyBytes = target / 8;
-  const list = english;
-  const indexMap = new Map<string, number>();
-  list.forEach((w, i) => indexMap.set(w, i));
-
-  const bits: string[] = [];
-  for (const w of words) {
-    const idx = indexMap.get(w);
-    if (idx === undefined) bits.push(randomBits(11));
-    else bits.push(idx.toString(2).padStart(11, '0'));
-  }
-
-  const full = bits.join('').slice(0, target);
-  const entropy = new Uint8Array(entropyBytes);
-  for (let i = 0; i < entropyBytes; i++) {
-    entropy[i] = parseInt(full.slice(i * 8, i * 8 + 8).padEnd(8, '0'), 2);
-  }
-  const m = entropyToMnemonic(entropy, list).split(' ');
-  return m.slice(0, wordCount).join(' ');
-}
-
-function randomBits(n: number): string {
-  let s = '';
-  const r = randomBytes(Math.ceil(n / 8));
-  for (let i = 0; i < n; i++) s += ((r[i >> 3] >> (7 - (i & 7))) & 1).toString();
-  return s;
-}
-
-export { validateMnemonic, english };
