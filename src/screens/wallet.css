@@ -1,0 +1,42 @@
+.wallet { height: 100%; display: flex; flex-direction: column; padding: 12px; gap: 10px; }
+.wallet.trust { background: radial-gradient(circle at top, #3375bb, #0d2a4a); }
+.wallet.safepal { background: radial-gradient(circle at top, #1a2a5e, #0a1330); }
+.wallet.metamask { background: radial-gradient(circle at top, #f6851b, #4a2a0a); }
+.wallet.electrum { background: radial-gradient(circle at top, #c9a0ff, #2a1245); }
+.wallet.zenhir { background: radial-gradient(circle at top, #14b8a6, #0a2e2a); }
+
+.wallet-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px; background: rgba(0,0,0,.25); border-radius: 14px;
+}
+.wallet-title { margin-right: auto; font-size: 14px; font-weight: 700; }
+.hdr-btn {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: rgba(255,255,255,.12); color: #fff;
+  font-size: 18px; display: flex; align-items: center; justify-content: center;
+}
+.hdr-btn:active { background: rgba(255,255,255,.25); }
+
+.panel { flex: 1; display: flex; flex-direction: column; background: rgba(0,0,0,.35); border-radius: 14px; overflow: hidden; min-height: 100px; }
+.panel-title { padding: 6px 12px; font-size: 12px; opacity: .8; background: rgba(0,0,0,.3); }
+.scroll { flex: 1; overflow-y: auto; padding: 6px 8px; font-size: 11px; }
+.empty { opacity: .4; text-align: center; padding: 20px; font-size: 12px; }
+.mnemonic-line { padding: 4px 6px; border-bottom: 1px solid rgba(255,255,255,.06); word-break: break-all; }
+.bal-line { display: flex; gap: 6px; align-items: center; padding: 5px 6px; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 10px; }
+.bal-line .addr { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bal-line .amount { font-weight: 700; }
+.coin-tag { padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,.15); font-weight: 700; font-size: 9px; }
+.bal-line.blue { color: #7ec8ff; }
+.bal-line.red { color: #ff6b6b; }
+.bal-line.yellow { color: #ffd93d; }
+.bal-line.green { color: #4ade80; background: rgba(74,222,128,.15); }
+
+.controls { display: flex; gap: 10px; }
+.btn {
+  flex: 1; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 700; color: #fff;
+  transition: transform .1s;
+}
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { opacity: .35; }
+.btn.start { background: linear-gradient(135deg, #22c55e, #16a34a); }
+.btn.stop { background: linear-gradient(135deg, #ef4444, #b91c1c); }
