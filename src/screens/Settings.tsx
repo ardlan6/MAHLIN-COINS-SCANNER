@@ -1,3 +1,4 @@
+ 
 import { useState } from 'react';
 import { Route } from '../App';
 import { loadSettings, saveSettings, Settings as S, WordCount, ScanType, ApiKey } from '../core/settings';
@@ -54,17 +55,33 @@ export default function Settings({ go, back }: { go: (r: Route) => void; back: R
 
         <div className="set-group">
           <div className="set-label">تعداد تکرار هیبرید (۲ تا ۲۳)</div>
-          <input 
-            className="set-input" 
-            type="number" 
-            min={2} 
-            max={23} 
-            value={s.hybridRepeat || ''} 
-            onChange={e => {
-              const val = parseInt(e.target.value, 10);
-              setS({ ...s, hybridRepeat: isNaN(val) ? 2 : Math.min(23, Math.max(2, val)) });
-            }} 
-          />
+          <div className="set-row" style={{ alignItems: 'center', gap: '10px', direction: 'ltr', justifyContent: 'center' }}>
+            <button 
+              className="chip active" 
+              onClick={() => setS({ ...s, hybridRepeat: Math.min(23, (s.hybridRepeat || 2) + 1) })}
+              style={{ fontSize: '20px', padding: '4px 16px' }}
+            >+</button>
+            
+            <input 
+              className="set-input" 
+              type="text" 
+              inputMode="numeric"
+              value={s.hybridRepeat ?? 2} 
+              onChange={e => {
+                const val = parseInt(e.target.value, 10);
+                if (!isNaN(val)) {
+                  setS({ ...s, hybridRepeat: Math.min(23, Math.max(2, val)) });
+                }
+              }}
+              style={{ textAlign: 'center', width: '60px', fontSize: '18px', padding: '8px' }}
+            />
+
+            <button 
+              className="chip active" 
+              onClick={() => setS({ ...s, hybridRepeat: Math.max(2, (s.hybridRepeat || 2) - 1) })}
+              style={{ fontSize: '20px', padding: '4px 16px' }}
+            >-</button>
+          </div>
         </div>
 
         <div className="set-group">
@@ -128,4 +145,3 @@ export default function Settings({ go, back }: { go: (r: Route) => void; back: R
     </div>
   );
 }
-        
