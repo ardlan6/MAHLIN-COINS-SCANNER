@@ -42,14 +42,13 @@ export function deriveAddresses(wallet: string, mnemonic: string, coins: string[
     try {
       if (wallet === 'trust') {
         if (coin === 'btc') {
-          // دو آدرس اول که فقط با bc1q شروع می‌شوند (BIP84)
           for (let i = 0; i < 2; i++) {
             const node = root.derivePath(`m/84'/0'/0'/0/${i}`);
             const { address } = bitcoin.payments.p2wpkh({ pubkey: Buffer.from(node.publicKey), network: networks.btc });
             if (address) list.push(address);
           }
         } else if (coin === 'ltc') {
-          const node = root.derivePath(`m/44'/2'/0'/0/0`);
+          const node = root.derivePath(`m/84'/2'/0'/0/0`);
           const { address } = bitcoin.payments.p2wpkh({ pubkey: Buffer.from(node.publicKey), network: networks.ltc });
           if (address) list.push(address);
         } else if (coin === 'bch') {
@@ -65,8 +64,7 @@ export function deriveAddresses(wallet: string, mnemonic: string, coins: string[
           list.push(getEvmAddress(Buffer.from(node.publicKey)));
         } else if (coin === 'tron') {
           const node = root.derivePath(`m/44'/195'/0'/0/0`);
-          const hexAddr = getEvmAddress(Buffer.from(node.publicKey));
-          list.push(tronWeb.address.fromHex(hexAddr));
+          list.push(tronWeb.address.fromHex(getEvmAddress(Buffer.from(node.publicKey))));
         } else if (coin === 'xrp') {
           const node = root.derivePath(`m/44'/144'/0'/0/0`);
           list.push(getXrpAddress(Buffer.from(node.publicKey)));
@@ -77,35 +75,39 @@ export function deriveAddresses(wallet: string, mnemonic: string, coins: string[
       } 
       else if (wallet === 'safepal') {
         if (coin === 'btc') {
-          // ۴ آدرس با فرمت‌های متفاوت (1, 3, bc1q, bc1p)
-          const node44 = root.derivePath(`m/44'/0'/0'/0/0`);
-          const { address: addr1 } = bitcoin.payments.p2pkh({ pubkey: Buffer.from(node44.publicKey), network: networks.btc });
-          if (addr1) list.push(addr1);
-
-          const node49 = root.derivePath(`m/49'/0'/0'/0/0`);
-          const { address: addr3 } = bitcoin.payments.p2sh({ redeem: bitcoin.payments.p2wpkh({ pubkey: Buffer.from(node49.publicKey), network: networks.btc }), network: networks.btc });
-          if (addr3) list.push(addr3);
-
-          const node84 = root.derivePath(`m/84'/0'/0'/0/0`);
-          const { address: addrbc1q } = bitcoin.payments.p2wpkh({ pubkey: Buffer.from(node84.publicKey), network: networks.btc });
-          if (addrbc1q) list.push(addrbc1q);
-
-          const node86 = root.derivePath(`m/86'/0'/0'/0/0`);
-          const { address: addrbc1p } = bitcoin.payments.p2tr({ internalPubkey: Buffer.from(node86.publicKey).slice(1, 33), network: networks.btc });
-          if (addrbc1p) list.push(addrbc1p);
+          const paths = [
+            { p: `m/44'/0'/0'/0/0`, type: '44' },
+            { p: `m/49'/0'/0'/0/0`, type: '49' },
+            { p: `m/84'/0'/0'/0/0`, type: '84' },
+            { p: `m/86'/0'/0'/0/0`, type: '86' }
+          ];
+          for (const { p, type } of paths) {
+            const node = root.derivePath(p);
+            const pub = Buffer.from(node.publicKey);
+            if (type === '44') {
+              const { address } = bitcoin.payments.p2pkh({ pubkey: pub, network: networks.btc });
+              if (address) list.push(address);
+            } else if (type === '49') {
+              const { address } = bitcoin.payments.p2sh({ redeem: bitcoin.payments.p2wpkh({ pubkey: pub, network: networks.btc }), network: networks.btc });
+              if (address) list.push(address);
+            } else if (type === '84') {
+              const { address } = bitcoin.payments.p2wpkh({ pubkey: pub, network: networks.btc });
+              if (address) list.push(address);
+            } else if (type === '86') {
+              const { address } = bitcoin.payments.p2tr({ internalPubkey: pub.slice(1, 33), network: networks.btc });
+              if (address) list.push(address);
+            }
+          }
         } else if (coin === 'ltc') {
-          // آدرس‌های Ltc1 و L
-          const node84 = root.derivePath(`m/84'/2'/0'/0/0`);
-          const { address: addrLtc1 } = bitcoin.payments.p2wpkh({ pubkey: Buffer.from(node84.publicKey), network: networks.ltc });
-          if (addrLtc1) list.push(addrLtc1);
-
-          const node44 = root.derivePath(`m/44'/2'/0'/0/0`);
-          const { address: addrL } = bitcoin.payments.p2pkh({ pubkey: Buffer.from(node44.publicKey), network: networks.ltc });
-          if (addrL) list.push(addrL);
+          const node1 = root.derivePath(`m/84'/2'/0'/0/0`);
+          const { address: addr1 } = bitcoin.payments.p2wpkh({ pubkey: Buffer.from(node1.publicKey), network: networks.ltc });
+          if (addr1) list.push(addr1);
+          const node2 = root.derivePath(`m/44'/2'/0'/0/0`);
+          const { address: addr2 } = bitcoin.payments.p2pkh({ pubkey: Buffer.from(node2.publicKey), network: networks.ltc });
+          if (addr2) list.push(addr2);
         } else if (coin === 'bch') {
-          // آدرس‌های q و 1
-          const node44 = root.derivePath(`m/44'/145'/0'/0/0`);
-          const { address } = bitcoin.payments.p2pkh({ pubkey: Buffer.from(node44.publicKey), network: networks.bch });
+          const node = root.derivePath(`m/44'/145'/0'/0/0`);
+          const { address } = bitcoin.payments.p2pkh({ pubkey: Buffer.from(node.publicKey), network: networks.bch });
           if (address) list.push(address);
         } else if (['eth', 'bnb', 'usdt', 'pepe', 'shiba', 'okx', 'okb'].includes(coin)) {
           const node = root.derivePath(`m/44'/60'/0'/0/0`);
@@ -127,13 +129,12 @@ export function deriveAddresses(wallet: string, mnemonic: string, coins: string[
       }
       else if (wallet === 'electrum') {
         if (coin === 'btc') {
-          // آدرس‌های 1, 3, bc1q
-          for (const path of ["m/44'/0'/0'/0/0", "m/49'/0'/0'/0/0", "m/84'/0'/0'/0/0"]) {
-            const node = root.derivePath(path);
-            if (path.includes("44'")) {
+          for (const p of ["m/44'/0'/0'/0/0", "m/49'/0'/0'/0/0", "m/84'/0'/0'/0/0"]) {
+            const node = root.derivePath(p);
+            if (p.includes("44'")) {
               const { address } = bitcoin.payments.p2pkh({ pubkey: Buffer.from(node.publicKey), network: networks.btc });
               if (address) list.push(address);
-            } else if (path.includes("49'")) {
+            } else if (p.includes("49'")) {
               const { address } = bitcoin.payments.p2sh({ redeem: bitcoin.payments.p2wpkh({ pubkey: Buffer.from(node.publicKey), network: networks.btc }), network: networks.btc });
               if (address) list.push(address);
             } else {
@@ -142,7 +143,6 @@ export function deriveAddresses(wallet: string, mnemonic: string, coins: string[
             }
           }
         } else if (coin === 'ltc') {
-          // آدرس‌های که با L شروع نمی‌شوند (منظور ltc1)
           const node = root.derivePath(`m/84'/2'/0'/0/0`);
           const { address } = bitcoin.payments.p2wpkh({ pubkey: Buffer.from(node.publicKey), network: networks.ltc });
           if (address) list.push(address);
@@ -151,10 +151,8 @@ export function deriveAddresses(wallet: string, mnemonic: string, coins: string[
           const { address } = bitcoin.payments.p2pkh({ pubkey: Buffer.from(node.publicKey), network: networks.doge });
           if (address) list.push(address);
         }
-        // الکتروم EVM ندارد
       }
       else if (wallet === 'metamask') {
-        // فقط کوین‌های EVM
         if (['eth', 'bnb', 'usdt', 'pepe', 'shiba', 'okx', 'okb'].includes(coin)) {
           const node = root.derivePath(`m/44'/60'/0'/0/0`);
           list.push(getEvmAddress(Buffer.from(node.publicKey)));
@@ -169,13 +167,11 @@ export function deriveAddresses(wallet: string, mnemonic: string, coins: string[
           list.push(tronWeb.address.fromHex(getEvmAddress(Buffer.from(node.publicKey))));
         }
       }
-    } catch (e) {
-      // خطای مسیر نادیده گرفته می‌شود
-    }
+    } catch (e) {}
     
     if (list.length > 0) {
       result[coin] = Array.from(new Set(list));
     }
   }
   return result;
-        }
+}
