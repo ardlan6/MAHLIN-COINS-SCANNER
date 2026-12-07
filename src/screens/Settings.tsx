@@ -9,7 +9,10 @@ export default function Settings({ go, back }: { go: (r: Route) => void; back: R
   const [newApiValue, setNewApiValue] = useState('');
   const [newSource, setNewSource] = useState('');
 
-  const save = () => { saveSettings(s); go(back); };
+  const save = () => { 
+    saveSettings(s); 
+    go(back); 
+  };
 
   const addApi = () => {
     if (!newApiValue.trim()) return;
@@ -43,7 +46,7 @@ export default function Settings({ go, back }: { go: (r: Route) => void; back: R
         <div className="set-group">
           <div className="set-label">نوع اسکن</div>
           <div className="set-row">
-            {([['sequence','ترتیبی جهانی'],['random','رندم'],['hybrid','هیبرید'],['hybrid-scalar','هیبرید اسکالر'],['ai-weight','وزنی AI']] as [ScanType,string][]).map(([k,l]) => (
+            {([['sequence','ترتیبی'],['random','رندم'],['hybrid','هیبرید'],['hybrid-scalar','هیبرید اسکالر'],['ai-weight','وزنی AI']] as [ScanType,string][]).map(([k,l]) => (
               <button key={k} className={`chip ${s.scanType === k ? 'active' : ''}`} onClick={() => setS({ ...s, scanType: k })}>{l}</button>
             ))}
           </div>
@@ -51,8 +54,17 @@ export default function Settings({ go, back }: { go: (r: Route) => void; back: R
 
         <div className="set-group">
           <div className="set-label">تعداد تکرار هیبرید (۲ تا ۲۳)</div>
-          <input className="set-input" type="number" min={2} max={23} value={s.hybridRepeat}
-            onChange={e => setS({ ...s, hybridRepeat: Math.min(23, Math.max(2, Number(e.target.value) || 2)) })} />
+          <input 
+            className="set-input" 
+            type="number" 
+            min={2} 
+            max={23} 
+            value={s.hybridRepeat || ''} 
+            onChange={e => {
+              const val = parseInt(e.target.value, 10);
+              setS({ ...s, hybridRepeat: isNaN(val) ? 2 : Math.min(23, Math.max(2, val)) });
+            }} 
+          />
         </div>
 
         <div className="set-group">
@@ -116,3 +128,4 @@ export default function Settings({ go, back }: { go: (r: Route) => void; back: R
     </div>
   );
 }
+        
